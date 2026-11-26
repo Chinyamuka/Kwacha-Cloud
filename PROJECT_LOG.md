@@ -45,3 +45,18 @@
 ## Open questions
 
 - (none yet)
+
+## Known warnings (dependency, not our code)
+
+- `StarletteDeprecationWarning: Using httpx with starlette.testclient is
+  deprecated; install httpx2 instead` (reported by pytest).
+  Action: accepted and logged. `httpx2` is a future package; installing it
+  now would break the working `httpx`. Revisit when Starlette publishes a
+  stable migration path. Do not pin to silence it.
+
+### Gate 2 — Application skeleton (completed)
+- What: `app/` package, `core/config.py`, `core/logging.py`, `main.py`,
+  `tests/test_health.py`, `.env`
+- Why: prove FastAPI + uvicorn + typed config work together before adding logic
+- How verified: test client returns `{"status":"ok","environment":"dev"}`;
+  `pytest -q` reports 1 passed; `.env` confirmed ignored via `git check-ignore`
