@@ -60,3 +60,30 @@
 - Why: prove FastAPI + uvicorn + typed config work together before adding logic
 - How verified: test client returns `{"status":"ok","environment":"dev"}`;
   `pytest -q` reports 1 passed; `.env` confirmed ignored via `git check-ignore`
+
+## Incident: postgres container `exec format error` (resolved)
+
+- Symptom: `docker compose up -d` started the container, but it entered a
+  restart loop with `exec /usr/local/bin/docker-entrypoint.sh: exec format error`.
+- Diagnosis: Docker pulled an image variant incompatible with the host CPU.
+  The `exec format error` occurs when the binary inside the image cannot be
+  executed by the host's architecture.
+- Resolution: added `platform: linux/amd64` to the `db` service in
+  `compose.yaml`, then `docker pull --platform linux/amd64 postgres:16-alpine`
+  and `docker compose up -d`.
+- Decision: pin the platform explicitly so the image variant is deterministic
+  and the error cannot recur on this machine.
+- Verification: `docker compose ps` shows `(healthy)`; `psql SELECT
+  current_database(), current_user;` returns `kwacha_cloud_db | kwacha_dev`.
+
+## Port 5432 incident (resolved via port 5433)
+
+- Symptom: Docker could not bind host port 5432.
+- Diagnosis: host PostgreSQL 18 (service `postgresql-x64-18`) was listening;
+  stopped and set to Manual. After that, Docker still failed, and 5432 was
+  not in any Windows excluded range. The `winnat` fix could not be applied
+  (no admin rights) and would not have helped.
+- Resolution: changed host mapping to 5433 via `${POSTGRES_PORT}` in `.env`.
+  Container still listens on 5432 internally.
+- Decision: host port is arbitrary; 5433 avoids the conflict without admin
+  rights or reboot. Documented in `.env` and `README` (to be updated).
