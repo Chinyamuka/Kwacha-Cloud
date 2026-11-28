@@ -127,3 +127,10 @@
 - Resolution: restored fastapi==0.165.0 and starlette==1.10.0.
 - Lesson: always read `importlib.metadata.requires('fastapi')` before
   pinning a transitive dependency.
+
+## Correction
+
+- Commit 56f1c88 message says "Twelve tests"; the file contains eleven
+  test functions plus one fixture. The tests are correct; the count in
+  the message was off by one. Noted rather than amended (history rewrite
+  is not warranted for a documentation nit).
