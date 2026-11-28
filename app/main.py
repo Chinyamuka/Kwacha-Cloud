@@ -3,6 +3,7 @@
 from fastapi import FastAPI
 
 from app.api.auth import router as auth_router
+from app.api.profiles import router as profiles_router
 from app.core.config import settings
 from app.core.logging import configure_logging
 
@@ -18,13 +19,10 @@ app = FastAPI(
 )
 
 app.include_router(auth_router, prefix="/api/v1/auth")
+app.include_router(profiles_router, prefix="/api/v1/profiles")
 
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    """Liveness probe.
-
-    Deliberately does not check external services. A database blip
-    should not mark the app unhealthy; readiness checks handle that.
-    """
+    """Liveness probe."""
     return {"status": "ok", "environment": settings.environment}
