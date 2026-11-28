@@ -87,3 +87,43 @@
   Container still listens on 5432 internally.
 - Decision: host port is arbitrary; 5433 avoids the conflict without admin
   rights or reboot. Documented in `.env` and `README` (to be updated).
+
+## Incident: route check false negative on FastAPI 0.165.0 (resolved)
+
+- Symptom: `include_router` appeared to be a no-op; `app.routes` showed
+  only `/health` and FastAPI built-ins, no auth routes.
+- Diagnosis: FastAPI 0.137+ uses lazy routing. `include_router` appends
+  an `_IncludedRouter` wrapper to `app.routes` instead of flattening the
+  sub-router's routes into individual entries. The wrapper has no `.path`
+  attribute, so a path-based assertion against `app.routes` fails even
+  though the routes are served correctly.
+- Resolution: verify route presence via `app.openapi()["paths"]`, which
+  resolves the lazy wrappers, or via a real HTTP request.
+- Lesson: route introspection must use the supported OpenAPI schema, not
+  `app.routes`, on FastAPI 0.137+. This is a framework behaviour change,
+  not a project bug.
+
+## Incident: route check false negative on FastAPI 0.165.0 (resolved)
+
+- Symptom: `include_router` appeared to be a no-op; `app.routes` showed
+  only `/health` and FastAPI built-ins, no auth routes.
+- Diagnosis: FastAPI 0.137+ uses lazy routing. `include_router` appends
+  an `_IncludedRouter` wrapper to `app.routes` instead of flattening the
+  sub-router's routes into individual entries. The wrapper has no `.path`
+  attribute, so a path-based assertion against `app.routes` fails even
+  though the routes are served correctly.
+- Resolution: verify route presence via `app.openapi()["paths"]`, which
+  resolves the lazy wrappers, or via a real HTTP request.
+- Lesson: route introspection must use the supported OpenAPI schema, not
+  `app.routes`, on FastAPI 0.137+.
+
+## Incident: incorrect Starlette pin broke imports (resolved)
+
+- Cause: pinned starlette<0.47.0 based on an outdated assumption about
+  FastAPI's dependency range. FastAPI 0.165.0 actually requires
+  starlette>=1.6.0.
+- Symptom: `ImportError: cannot import name 'body_limit' from
+  'starlette.middleware'`.
+- Resolution: restored fastapi==0.165.0 and starlette==1.10.0.
+- Lesson: always read `importlib.metadata.requires('fastapi')` before
+  pinning a transitive dependency.
